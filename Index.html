@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Triv Support Desk</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #040911;
+      color: #f4f8ff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      overflow: hidden;
+    }
+
+    .screen {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 40px 24px 32px;
+      background:
+        radial-gradient(circle at 50% 44%, rgba(28, 128, 255, 0.32), transparent 48%),
+        linear-gradient(180deg, #050b14 0%, #07152b 58%, #0c2b59 100%);
+      cursor: pointer;
+    }
+
+    /* Gelombang biru gelap bergerak */
+    .wave {
+      position: absolute;
+      left: -15%;
+      width: 130%;
+      border-radius: 48% 52% 0 0;
+      pointer-events: none;
+    }
+    .wave-1 {
+      bottom: -8%;
+      height: 54%;
+      background: radial-gradient(circle at 75% 20%, rgba(24, 108, 230, 0.44), rgba(7, 26, 56, 0.92) 70%);
+      animation: wave1Move 8s ease-in-out infinite alternate;
+    }
+    .wave-2 {
+      bottom: -22%;
+      height: 44%;
+      background: linear-gradient(160deg, rgba(10, 44, 96, 0.85), rgba(4, 11, 22, 0.98));
+      animation: wave2Move 10s ease-in-out infinite alternate;
+    }
+
+    @keyframes wave1Move {
+      0%   { transform: translate(-2%, 0px) rotate(-8deg); }
+      100% { transform: translate(2%, -14px) rotate(-5deg); }
+    }
+    @keyframes wave2Move {
+      0%   { transform: translate(2%, 0px) rotate(9deg); }
+      100% { transform: translate(-2%, -10px) rotate(6deg); }
+    }
+
+    /* Wadah sekuens 2 tahap */
+    .stage {
+      position: relative;
+      z-index: 2;
+      margin: auto 0;
+      width: 100%;
+      height: 240px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: translateY(-16px);
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      opacity: 0;
+      visibility: hidden;
+      transform: scale(0.92) translateY(10px);
+      transition: opacity 0.65s ease, transform 0.65s ease, visibility 0.65s ease;
+      pointer-events: none;
+    }
+
+    .slide.active {
+      opacity: 1;
+      visibility: visible;
+      transform: scale(1) translateY(0);
+    }
+
+    /* Tahap 1: Logo triv bergerak */
+    .brand-row {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 18px;
+      overflow: hidden;
+      border-radius: 20px;
+      animation: brandFloat 3.4s ease-in-out infinite;
+    }
+
+    .brand-row::after {
+      content: "";
+      position: absolute;
+      top: -20%;
+      left: -80%;
+      width: 55%;
+      height: 140%;
+      background: linear-gradient(
+        115deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.05) 35%,
+        rgba(190, 232, 255, 0.55) 50%,
+        rgba(255, 255, 255, 0.05) 65%,
+        transparent 100%
+      );
+      transform: skewX(-18deg);
+      animation: shineSweep 3.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .brand-mark {
+      width: 60px;
+      height: 60px;
+      filter: drop-shadow(0 0 18px rgba(72, 168, 255, 0.65));
+      animation: markPulse 2.6s ease-in-out infinite;
+    }
+
+    .brand-name {
+      font-size: clamp(3rem, 12vw, 4.2rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      background: linear-gradient(180deg, #ffffff 10%, #8ec7ff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    @keyframes brandFloat {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50%      { transform: translateY(-7px) scale(1.025); }
+    }
+
+    @keyframes markPulse {
+      0%, 100% { transform: rotate(0deg) scale(1); filter: drop-shadow(0 0 16px rgba(72, 168, 255, 0.55)); }
+      50%      { transform: rotate(-6deg) scale(1.08); filter: drop-shadow(0 0 28px rgba(120, 205, 255, 0.95)); }
+    }
+
+    /* Tahap 2: #1 Crypto Exchange bergerak */
+    .rank-wrap {
+      position: relative;
+      display: inline-block;
+      overflow: hidden;
+      padding: 4px 14px;
+      animation: rankBob 3.2s ease-in-out infinite;
+    }
+
+    .rank-wrap::after {
+      content: "";
+      position: absolute;
+      top: -20%;
+      left: -80%;
+      width: 50%;
+      height: 140%;
+      background: linear-gradient(
+        115deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.05) 35%,
+        rgba(170, 224, 255, 0.5) 50%,
+        rgba(255, 255, 255, 0.05) 65%,
+        transparent 100%
+      );
+      transform: skewX(-18deg);
+      animation: shineSweep 3.6s ease-in-out 0.6s infinite;
+      pointer-events: none;
+    }
+
+    .rank {
+      font-size: clamp(4.2rem, 18vw, 6.2rem);
+      font-weight: 900;
+      font-style: italic;
+      line-height: 0.95;
+      letter-spacing: -0.04em;
+      animation: glowPulse 2.4s ease-in-out infinite;
+    }
+
+    .title {
+      margin-top: 8px;
+      font-size: clamp(1.9rem, 7.5vw, 2.7rem);
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      animation: titleFloat 3.6s ease-in-out infinite;
+    }
+
+    @keyframes rankBob {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50%      { transform: translateY(-6px) scale(1.03); }
+    }
+
+    @keyframes titleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50%      { transform: translateY(-4px); }
+    }
+
+    @keyframes glowPulse {
+      0%, 100% { text-shadow: 0 0 24px rgba(56, 152, 255, 0.45); }
+      50%      { text-shadow: 0 0 46px rgba(105, 192, 255, 0.95); }
+    }
+
+    @keyframes shineSweep {
+      0%   { left: -85%; }
+      55%  { left: 135%; }
+      100% { left: 135%; }
+    }
+
+    .footer {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      text-align: center;
+    }
+
+    .license {
+      font-size: 0.78rem;
+      color: rgba(235, 244, 255, 0.9);
+    }
+
+    .badges {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(155, 198, 255, 0.25);
+      background: rgba(15, 42, 84, 0.55);
+      backdrop-filter: blur(8px);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #dcebff;
+    }
+
+    .copyright {
+      font-size: 0.75rem;
+      color: rgba(215, 230, 250, 0.78);
+    }
+  </style>
+</head>
+<body>
+  <main class="screen" id="splash" title="Klik untuk mengulang animasi">
+    <div class="wave wave-1"></div>
+    <div class="wave wave-2"></div>
+
+    <section class="stage">
+      <!-- Tahap 1: triv bergerak -->
+      <div class="slide active" id="slide1">
+        <div class="brand-row">
+          <svg class="brand-mark" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="trivGrad" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#8be0ff" />
+                <stop offset="100%" stop-color="#2979ff" />
+              </linearGradient>
+            </defs>
+            <path d="M32 6C18.7 6 8 16.7 8 30c0 15.6 18.8 26.8 22.8 29a2.5 2.5 0 0 0 2.4 0C37.2 56.8 56 45.6 56 30 56 16.7 45.3 6 32 6Zm0 34a10 10 0 1 1 0-20 10 10 0 0 1 0 20Z" fill="url(#trivGrad)" />
+          </svg>
+          <span class="brand-name">triv</span>
+        </div>
+      </div>
+
+      <!-- Tahap 2: #1 Crypto Exchange bergerak -->
+      <div class="slide" id="slide2">
+        <div class="rank-wrap">
+          <div class="rank">#1</div>
+        </div>
+        <h1 class="title">Crypto<br>Exchange</h1>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p class="license">Platform berizin dan diawasi regulator terkait</p>
+      <div class="badges">
+        <span>REGULATOR</span>
+        <span>•</span>
+        <span>AUDIT</span>
+        <span>•</span>
+        <span>SECURITY</span>
+      </div>
+      <p class="copyright">© Hak Cipta 2026</p>
+    </footer>
+  </main>
+
+  <script>
+    const slide1 = document.getElementById('slide1');
+    const slide2 = document.getElementById('slide2');
+    let timer;
+
+    function playSequence() {
+      clearTimeout(timer);
+      slide2.classList.remove('active');
+      slide1.classList.add('active');
+
+      timer = setTimeout(() => {
+        slide1.classList.remove('active');
+        slide2.classList.add('active');
+      }, 2600);
+    }
+
+    playSequence();
+    document.getElementById('splash').addEventListener('click', playSequence);
+    // PINDAH KE HALAMAN index.html
+      window.location.href = HALAMAN_TUJUAN;
+  </script>
+</body>
+</html>
